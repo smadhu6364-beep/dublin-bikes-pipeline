@@ -1,0 +1,36 @@
+version: 2
+models:
+  - name: stg_snapshots
+    description: One row per station per poll, typed. Grain (station_id, polled_at).
+    columns:
+      - name: station_id
+        data_tests: [not_null]
+      - name: polled_at
+        data_tests: [not_null]
+      - name: bikes
+        data_tests: [not_null]
+      - name: free_stands
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["OPEN", "CLOSED"]
+  - name: dim_station
+    columns:
+      - name: station_id
+        data_tests: [unique, not_null]
+  - name: fct_station_daily
+    description: Per station per day; movements is a lower-bound proxy, not trips.
+    columns:
+      - name: station_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_station')
+                field: station_id
+  - name: fct_network_daily
+    columns:
+      - name: day
+        data_tests: [unique, not_null]

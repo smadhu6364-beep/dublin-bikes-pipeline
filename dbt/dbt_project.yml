@@ -1,0 +1,11 @@
+name: dublin_bikes
+version: "1.0.0"
+config-version: 2
+profile: dublin_bikes
+model-paths: ["models"]
+test-paths: ["tests"]
+vars:
+  raw_glob: "../data/lake/raw/*/*.parquet"
+models:
+  dublin_bikes:
+    +materialized: table
