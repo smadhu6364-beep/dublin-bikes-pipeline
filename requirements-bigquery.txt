@@ -1,0 +1,2 @@
+# Only needed for the untested --target bigquery path
+google-cloud-bigquery>=3.20

@@ -1,0 +1,5 @@
+duckdb>=1.1
+pytest>=8
+ruff>=0.5
+dbt-core>=1.8,<2
+dbt-duckdb>=1.8

@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+data/
+runs/*.json
+!runs/.gitkeep
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
