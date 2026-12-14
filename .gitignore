@@ -10,3 +10,4 @@ dbt/dbt_packages/
 logs/
 *.duckdb
 *.duckdb.wal
+dbt/.user.yml

@@ -1,0 +1,36 @@
+name: pipeline
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint-test-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Unit and integration tests (pytest)
+        run: pytest -q
+      - name: Pipeline on committed sample (plain-SQL engine)
+        run: python -m pipeline.run --source sample
+      - name: Pipeline again (must be idempotent - every month skipped)
+        run: python -m pipeline.run --source sample
+      - name: dbt build on the same lake (models + dbt tests)
+        run: python -m pipeline.run --source sample --engine dbt
+      - name: Upload run reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-reports
+          path: runs/
