@@ -2,7 +2,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 data/
-runs/*.json
+runs/*
 !runs/.gitkeep
 dbt/target/
 dbt/logs/
