@@ -12,7 +12,7 @@ SIG = "SELECT count(*), sum(movements), sum(polls), sum(empty_polls), sum(full_p
 
 
 def signature(wh):
-    con = duckdb.connect(str(wh), read_only=True)
+    con = duckdb.connect(str(wh))  # same config as dbt-duckdb, which can keep its connection open in-process
     try:
         return con.execute(SIG).fetchone(), con.execute("SELECT count(*) FROM dim_station").fetchone()
     finally:
