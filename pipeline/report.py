@@ -1,4 +1,5 @@
 """Run log: writes runs/<run_id>.json and runs/<run_id>.md and appends to meta.run_log."""
+
 import json
 from pathlib import Path
 
@@ -30,8 +31,10 @@ def write_report(runs_dir: Path, report: dict) -> Path:
         "",
         "| Check | Severity | Violations | Result |",
         "|---|---|---|---|",
-        *[f"| {c['name']} | {c['severity']} | {c['violations']:,} | {'PASS' if c['passed'] else 'FAIL'} |"
-          for c in report["checks"]],
+        *[
+            f"| {c['name']} | {c['severity']} | {c['violations']:,} | {'PASS' if c['passed'] else 'FAIL'} |"
+            for c in report["checks"]
+        ],
     ]
     md = runs_dir / f"{rid}.md"
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")

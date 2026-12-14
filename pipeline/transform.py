@@ -3,6 +3,7 @@
 Runs sql/staging/*.sql then sql/marts/*.sql in file-name order inside the DuckDB warehouse,
 then exports staging to month-partitioned Parquet (<lake>/staging/source_month=YYYY-MM/).
 """
+
 import shutil
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def run_models(con: duckdb.DuckDBPyConnection, params: dict, layers=("staging", 
 
 def export_staging(con: duckdb.DuckDBPyConnection, staging_dir: Path) -> None:
     if staging_dir.exists():
-        shutil.rmtree(staging_dir)   # staging is fully derived from raw, so rebuild it
+        shutil.rmtree(staging_dir)  # staging is fully derived from raw, so rebuild it
     staging_dir.mkdir(parents=True)
     con.execute(f"""COPY stg_snapshots TO '{staging_dir.as_posix()}'
                     (FORMAT parquet, PARTITION_BY (source_month), COMPRESSION zstd)""")

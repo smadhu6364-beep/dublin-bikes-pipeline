@@ -1,6 +1,7 @@
 """Step 3 - Data-quality gate. Each file in sql/quality/ is an assertion that returns the
 rows that VIOLATE it (zero rows = pass). The header line `-- severity: error|warn` decides
 whether a failure stops the pipeline."""
+
 import re
 from dataclasses import asdict, dataclass
 

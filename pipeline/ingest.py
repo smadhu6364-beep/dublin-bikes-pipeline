@@ -6,6 +6,7 @@ Ledger:  meta.ingest_log in the warehouse (month, file SHA-256, row count, loade
 Re-running with the same files does nothing. A changed file (new SHA-256) replaces only
 its own month partition. Columns are kept as text exactly as published; typing happens in staging.
 """
+
 import hashlib
 import re
 from dataclasses import dataclass
@@ -15,15 +16,24 @@ import duckdb
 
 FILE_RE = re.compile(r"dublinbikes_(\d{4}-\d{2})\.csv$")
 EXPECTED_COLUMNS = [
-    "STATION ID", "TIME", "LAST UPDATED", "NAME", "BIKE_STANDS", "AVAILABLE_BIKE_STANDS",
-    "AVAILABLE_BIKES", "STATUS", "ADDRESS", "LATITUDE", "LONGITUDE",
+    "STATION ID",
+    "TIME",
+    "LAST UPDATED",
+    "NAME",
+    "BIKE_STANDS",
+    "AVAILABLE_BIKE_STANDS",
+    "AVAILABLE_BIKES",
+    "STATUS",
+    "ADDRESS",
+    "LATITUDE",
+    "LONGITUDE",
 ]
 
 
 @dataclass
 class IngestResult:
     month: str
-    action: str          # "loaded", "replaced" or "skipped"
+    action: str  # "loaded", "replaced" or "skipped"
     rows: int
 
 
@@ -59,8 +69,12 @@ def ingest(con: duckdb.DuckDBPyConnection, source_dir: Path, raw_dir: Path) -> l
             results.append(IngestResult(month, "skipped", n))
             continue
         src = path.as_posix()
-        cols = [r[0] for r in con.execute(
-            f"DESCRIBE SELECT * FROM read_csv('{src}', header=true, all_varchar=true, quote='\"')").fetchall()]
+        cols = [
+            r[0]
+            for r in con.execute(
+                f"DESCRIBE SELECT * FROM read_csv('{src}', header=true, all_varchar=true, quote='\"')"
+            ).fetchall()
+        ]
         if cols != EXPECTED_COLUMNS:
             raise ValueError(f"{path.name}: unexpected columns {cols}")
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -72,7 +86,6 @@ def ingest(con: duckdb.DuckDBPyConnection, source_dir: Path, raw_dir: Path) -> l
         tmp.replace(out)  # atomic swap: a crash never leaves a half-written partition
         n = con.execute(f"SELECT count(*) FROM read_parquet('{out.as_posix()}')").fetchone()[0]
         con.execute("DELETE FROM meta.ingest_log WHERE month = ?", [month])
-        con.execute("INSERT INTO meta.ingest_log VALUES (?, ?, ?, ?, now()::TIMESTAMP)",
-                    [month, path.name, digest, n])
+        con.execute("INSERT INTO meta.ingest_log VALUES (?, ?, ?, ?, now()::TIMESTAMP)", [month, path.name, digest, n])
         results.append(IngestResult(month, "replaced" if prev else "loaded", n))
     return results
