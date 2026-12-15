@@ -101,8 +101,7 @@ also tests that a re-run changes nothing and that editing one month's file repla
 ## CI
 
 `.github/workflows/pipeline.yml` runs on every push: ruff lint, pytest, the pipeline on the committed sample, a second
-run to prove idempotency, and a dbt build; run reports are uploaded as an artifact. **Not yet run on GitHub**: this
-repo has not been pushed. The same steps pass locally.
+run to prove idempotency, and a dbt build; run reports are uploaded as an artifact. **Runs on GitHub Actions on every push** (passing since 14 Dec 2026: lint, 16 pytest tests, the sample pipeline run twice, dbt build).
 
 ## BigQuery target (written, NOT run)
 
